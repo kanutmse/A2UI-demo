@@ -5,6 +5,31 @@ from [A2UI](https://a2ui.org/) v1.0 messages using the official `@a2ui/react` re
 All data is mocked in memory and no real money moves. It runs offline with a
 rule-based router, or with an LLM through a Bifrost gateway (see below).
 
+## Demo
+
+**A transfer, start to finish.** The assistant opens a fixed form, the review step
+shows a picture chosen by a business rule, and money only moves on Confirm.
+
+![Transfer flow: form, review with background picture, receipt](docs/demo/transfer.gif)
+
+**A dashboard made of other components.** `MoneyOverview` holds the same
+`AccountList`, `SpendingBreakdown` and `TransactionList` that also appear on
+their own.
+
+![Overview dashboard, then the account list on its own](docs/demo/overview.gif)
+
+**Explain mode.** Outlines the building blocks inside a widget, shows blueprint
+versus data, and switches the style of every widget at once.
+
+![Explain mode: building blocks, reuse and the style switch](docs/demo/explain.gif)
+
+**Live sequence.** Draws each request step by step, at service level and at
+technical level, with the real payloads.
+
+![Live sequence: services view, then technical view](docs/demo/live.gif)
+
+## Run it
+
 ```powershell
 npm install
 ```

@@ -23,7 +23,7 @@ const sessionFor = (id: unknown): Session => {
 
 // Which brain is answering — shown in the composer.
 app.get('/api/config', (_req, res) => {
-  res.json({llm: llmEnabled(), model: llmEnabled() ? llmConfig().model : null, baseUrl: llmEnabled() ? llmConfig().baseUrl : null});
+  res.json({llm: llmEnabled(), model: llmEnabled() ? llmConfig().model : null});
 });
 
 // Both endpoints answer with newline-delimited JSON: zero or more
