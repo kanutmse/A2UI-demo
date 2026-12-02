@@ -1,0 +1,699 @@
+/* Styles for the banking catalog components. One source of truth for how
+   every banking widget looks, regardless of what the agent sends. */
+
+.bk-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.bk-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.bk-card-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Stepper */
+.bk-steps {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bk-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bk-step-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.bk-steps .is-current {
+  color: var(--text);
+  font-weight: 600;
+}
+.bk-steps .is-current .bk-step-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.bk-steps .is-done .bk-step-dot {
+  background: var(--success-soft);
+  border-color: transparent;
+  color: var(--success);
+}
+
+/* Lists (accounts, transactions) */
+.bk-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bk-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.bk-list li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.bk-list li:last-child {
+  padding-bottom: 0;
+}
+.bk-list-main {
+  flex: 1;
+  min-width: 0;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.bk-list-main small,
+.bk-kv small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: capitalize;
+}
+.bk-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bk-amount.is-positive {
+  color: var(--success);
+}
+.bk-amount.is-negative {
+  color: var(--danger);
+}
+.bk-date {
+  width: 46px;
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bk-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  background: var(--soft);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+.bk-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Form */
+.bk-form {
+  display: grid;
+  gap: 12px;
+}
+.bk-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.bk-form label em {
+  font-style: normal;
+  font-weight: 400;
+}
+.bk-form select,
+.bk-form input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+}
+.bk-form select:focus-visible,
+.bk-form input:focus-visible,
+.bk-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.bk-money-input {
+  position: relative;
+  display: block;
+}
+.bk-money-input > span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+}
+.bk-money-input input {
+  padding-left: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk-error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+/* Buttons */
+.bk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.bk-form .bk-actions {
+  margin-top: 4px;
+}
+.bk-btn {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bk-btn:hover {
+  background: var(--soft);
+}
+.bk-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.bk-btn-primary:hover {
+  background: var(--accent-strong);
+}
+.bk-btn-quiet {
+  border-color: transparent;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+/* Review / receipt */
+.bk-hero {
+  margin: 4px 0 14px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.bk-hero-success {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+}
+.bk-check {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 16px;
+}
+.bk-details {
+  margin: 0;
+}
+.bk-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.bk-kv dt {
+  color: var(--muted);
+}
+.bk-kv dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.bk-kv small {
+  text-transform: none;
+}
+.bk-mono {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13px;
+}
+
+.bk-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.bk-notice strong {
+  color: var(--text);
+}
+
+/* Category / status pill */
+.bk-pill {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+/* Spending breakdown */
+.bk-caption {
+  margin: -8px 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.bk-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bk-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  padding: 8px 0;
+  font-size: 14px;
+}
+.bk-bar-label small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bk-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.bk-bar i {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.bk-total {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------------
+   MoneyOverview: a composite that holds other library components.
+   It is a size container, so it and the components inside it adapt to the
+   space they are given rather than to the window.
+   ------------------------------------------------------------------------ */
+.bk-overview {
+  container-type: inline-size;
+  padding: 20px;
+}
+.bk-overview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bk-overview-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.bk-overview-head small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.bk-overview-net {
+  margin-top: 18px;
+}
+.bk-overview-net > span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.bk-overview-net .bk-hero {
+  margin: 2px 0 0;
+  font-size: 40px;
+}
+.bk-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.bk-stat {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.bk-stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.bk-stat b {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.bk-stat.is-positive b {
+  color: var(--success);
+}
+.bk-stat.is-negative b {
+  color: var(--danger);
+}
+.bk-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+/* A library component placed inside a composite sits flatter than on its own. */
+.bk-slot .bk-card {
+  height: 100%;
+  background: var(--bg);
+  border-color: var(--border);
+  box-shadow: none;
+}
+@container (min-width: 520px) {
+  .bk-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 640px) {
+  .bk-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bk-slot:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   New blocks: PickerCard, SegmentedTabs, AmountBox, close button
+   ------------------------------------------------------------------------ */
+.bk-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -4px -6px -4px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+.bk-close:hover {
+  background: var(--soft);
+}
+.bk-picker,
+.bk-amountbox {
+  display: grid;
+  gap: 6px;
+}
+.bk-picker-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.bk-picker-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--bk-inner-radius, 10px);
+  background: var(--surface);
+}
+.bk-picker-card:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bk-picker-main {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.bk-picker-main b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bk-picker-main small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.bk-picker-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.bk-chevron {
+  flex: none;
+  color: var(--accent);
+}
+/* The real control: invisible, covering the whole card. */
+.bk-form .bk-picker-card select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.bk-to {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: -4px;
+}
+.bk-tabs {
+  display: flex;
+  gap: 4px;
+}
+.bk-tabs button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.bk-tabs button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.bk-tabs button:focus-visible,
+.bk-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.bk-amountbox-field {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--bk-inner-radius, 10px);
+  background: var(--surface);
+}
+.bk-amountbox-field:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.bk-form .bk-amountbox-field input {
+  flex: 1;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.bk-amountbox-field input::placeholder {
+  color: var(--faint);
+}
+.bk-amountbox-field > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.bk-amountbox-hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.bk-btn-wide {
+  width: 100%;
+}
+
+/* ------------------------------------------------------------------------
+   STYLE LAYER
+   Blocks define structure. Their colours, corners and sizes come from named
+   values (tokens). A style is nothing more than a different set of values.
+
+   "Mobile banking" style: bright blue accent, soft tinted panels, rounder
+   cards, tall pill buttons. It applies wherever the scope below matches:
+   on the transfer flow by default, or on every widget when switched on.
+   ------------------------------------------------------------------------ */
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) {
+  --accent: #0a9bdc;
+  --accent-strong: #0884bd;
+  --on-accent: #ffffff;
+  --soft: #eaf6fc;
+  --border-strong: #d5e3ec;
+  --bk-inner-radius: 14px;
+}
+:is(:root[data-theme='dark']:not([data-skin='default']) .skin-mobile, :root[data-theme='dark'][data-skin='mobile'] .widget) {
+  --accent: #38bdf8;
+  --accent-strong: #7dd3fc;
+  --on-accent: #042a3b;
+  --soft: #0f2733;
+  --border-strong: #24404f;
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget).bk-card,
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-card {
+  border-radius: 22px;
+  padding: 18px;
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget).bk-card:not(.bk-overview) {
+  max-width: 400px;
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-card-head h3 {
+  font-size: 16px;
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-btn {
+  height: 46px;
+  border-radius: 999px;
+  border-color: var(--accent);
+  color: var(--accent);
+  font-size: 15px;
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-btn-quiet {
+  border-color: transparent;
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-step-dot {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-steps .is-current .bk-step-dot {
+  color: var(--on-accent);
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-hero {
+  color: var(--accent);
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-avatar {
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-form input,
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-form select {
+  border-radius: var(--bk-inner-radius);
+}
+:is(:root:not([data-skin='default']) .skin-mobile, :root[data-skin='mobile'] .widget) .bk-form > .bk-picker:first-child .bk-picker-card {
+  background: var(--soft);
+  border-color: transparent;
+}
+
+/* ------------------------------------------------------------------------
+   Card with a background image.
+   The picture shows through the top of the card and fades into the normal
+   card surface, so the title and amount stay readable in both themes.
+   The image URL arrives as --bk-bg-image, set by the Card block.
+   ------------------------------------------------------------------------ */
+.bk-card.has-bg {
+  background-image:
+    linear-gradient(to bottom, color-mix(in srgb, var(--surface) 30%, transparent) 0, color-mix(in srgb, var(--surface) 78%, transparent) 96px, var(--surface) 190px),
+    var(--bk-bg-image);
+  background-size: 100% 100%, 100% 230px;
+  background-position: top center;
+  background-repeat: no-repeat;
+}
+/* A soft plate behind the header and amount keeps contrast over any picture. */
+.bk-card.has-bg .bk-card-head h3,
+.bk-card.has-bg .bk-steps,
+.bk-card.has-bg .bk-hero {
+  text-shadow: 0 0 12px var(--surface), 0 0 2px var(--surface);
+}
+.bk-card.has-bg .bk-steps {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  text-shadow: none;
+}
