@@ -94,6 +94,18 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
   let id = 0;
   const add = (s: Omit<LiveStep, 'id'>) => out.push({...s, id: run.id * 1000 + ++id});
 
+  // The real payloads recorded in the technical trace. Each service step shows
+  // the data that actually crossed that boundary, trimmed to what matters.
+  type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const data = (s?: LiveStep) => s?.detail as Json | undefined;
+  const parse = (text: string) => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
+  };
+
   const input = run.steps.find(s => s.kind === 'input');
   const request = run.steps.find(s => s.kind === 'http' && s.from === 'app');
   const isButton = request?.title.includes('/api/action');
@@ -104,23 +116,29 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
       kind: 'send',
       title: isButton ? `Presses a button in the widget (${run.label.replace('button: ', '')})` : `Sends ${run.label}`,
       summary: isButton ? 'One request with the button’s action and the form values.' : 'One request with the message text. Nothing else.',
+      detail: data(request),
     });
   }
 
   const llmCalls = run.steps.filter(s => s.kind === 'llm_request');
   const llmAnswers = run.steps.filter(s => s.kind === 'llm_tool_call' || s.kind === 'llm_text');
   const decision = run.steps.find(s => s.kind === 'llm_tool_call');
+  const caption = run.steps.filter(s => s.kind === 'llm_text').at(-1);
   const tools = run.steps.filter(s => s.kind === 'tool');
   const a2ui = run.steps.find(s => s.kind === 'a2ui');
   const failure = run.steps.find(s => s.kind === 'error' && s.from === 'llm');
 
   if (llmCalls.length) {
+    const firstRequest = data(llmCalls[0]);
+    const messages: Json[] = firstRequest?.messages ?? [];
+    const conversation = messages.filter(m => m.role !== 'system');
     add({
       from: 'chat',
       to: 'agent',
       kind: 'handoff',
       title: 'Hands the message to the agent',
       summary: 'Along with the conversation so far. The chat service does not interpret the text itself.',
+      detail: {message: conversation.at(-1)?.content, earlier_messages_in_conversation: conversation.slice(0, -1)},
     });
     add({
       from: 'agent',
@@ -128,11 +146,18 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
       kind: 'ask',
       title: 'Asks the LLM which component fits',
       summary: `The model gets the message and the list of things it may show. ${llmCalls.length} model call${llmCalls.length === 1 ? '' : 's'} in this turn.`,
+      detail: firstRequest && {
+        endpoint: 'POST /v1/chat/completions',
+        model: firstRequest.model,
+        tools_the_model_may_call: (firstRequest.tools ?? []).map((t: Json) => `${t.function.name}: ${t.function.description}`),
+        messages: messages.map(m => (m.role === 'system' ? {role: 'system', content: `${String(m.content).slice(0, 260)}… (rules, then the customer’s accounts and payees)`} : m)),
+      },
     });
     if (failure) {
       add({from: 'ext', to: 'agent', kind: 'error', title: 'The LLM did not answer', summary: failure.summary, ms: failure.ms});
     } else if (llmAnswers.length) {
-      const toolName = decision?.title.match(/tool_calls: (\w+)/)?.[1];
+      const calls: Json[] = data(decision)?.message?.tool_calls ?? [];
+      const toolName = calls[0]?.function?.name as string | undefined;
       add({
         from: 'ext',
         to: 'agent',
@@ -141,16 +166,21 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
         summary: toolName
           ? 'A choice from our list plus a few values. The model does not design or send any screen.'
           : 'No widget is needed for this message.',
+        detail: {
+          ...(calls.length ? {chosen: calls.map(c => ({tool: c.function.name, values: parse(c.function.arguments || '{}')}))} : {}),
+          ...(caption ? {text_for_the_chat_bubble: data(caption)?.message?.content} : {}),
+        },
         ms: llmAnswers.reduce((n, s) => n + (s.ms ?? 0), 0),
       });
     }
-    for (const _tool of tools) {
+    for (const tool of tools) {
       add({
         from: 'agent',
         to: 'ext',
         kind: 'data',
         title: 'Fetches the data from bank systems',
         summary: 'Our own code does the lookup, with the customer’s permissions. Mocked in this demo.',
+        detail: {asked_for: data(tool)?.arguments, bank_returned: data(tool)?.result},
       });
     }
   }
@@ -170,6 +200,7 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
       kind: 'flow',
       title: `Runs the fixed flow step (${flow.title.replace('handle ', '')})`,
       summary: 'Validation and money movement are plain code. The agent service and the LLM are not called.',
+      detail: data(flow),
     });
   }
 
@@ -181,6 +212,7 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
       kind: 'rule',
       title: `Business rule picks the picture: ${rule.title.match(/"(.+)"/)?.[1] ?? ''}`,
       summary: 'A rule in our code, based on the transfer. It sends a short key, never an image address.',
+      detail: data(rule),
     });
   }
 
@@ -192,20 +224,29 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
       kind: 'compose',
       title: 'Component + data, as A2UI',
       summary: a2ui.summary,
+      detail: a2ui.detail,
     });
-  } else if (llmAnswers.some(s => s.kind === 'llm_text') && !failure) {
-    add({from: 'agent', to: 'chat', kind: 'reply', title: 'Returns the text answer'});
+  } else if (caption && !failure) {
+    add({from: 'agent', to: 'chat', kind: 'reply', title: 'Returns the text answer', detail: {text: data(caption)?.message?.content}});
   }
 
   const response = run.steps.find(s => s.kind === 'http' && s.to === 'app');
   if (response) {
-    add({from: 'chat', to: 'user', kind: 'reply', title: 'Sends the reply', summary: `${response.summary}. A short description, not a rendered screen.`});
+    add({
+      from: 'chat',
+      to: 'user',
+      kind: 'reply',
+      title: 'Sends the reply',
+      summary: `${response.summary}. A short description, not a rendered screen.`,
+      detail: data(response),
+    });
   }
 
   const rejected = run.steps.find(s => s.kind === 'error' && s.from === 'app');
+  const validated = run.steps.find(s => s.kind === 'validate');
   const render = run.steps.find(s => s.kind === 'render');
   if (rejected) {
-    add({from: 'user', to: 'user', kind: 'error', title: 'The app refuses to draw it', summary: rejected.summary});
+    add({from: 'user', to: 'user', kind: 'error', title: 'The app refuses to draw it', summary: rejected.summary, detail: rejected.detail});
   } else if (render) {
     add({
       from: 'user',
@@ -213,8 +254,10 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
       kind: 'draw',
       title: render.title.replace('React draws', 'The app draws'),
       summary: 'Checked against our component library, then drawn with our own design.',
+      detail: validated ? {check: validated.summary, drawn: render.title.replace('React draws ', '')} : undefined,
     });
   }
+
   const style = run.steps.find(s => s.kind === 'style');
   if (style) {
     add({
@@ -223,6 +266,7 @@ function toServiceSteps(run: LiveRun): LiveStep[] {
       kind: 'style',
       title: style.title.replace('browser applies style', 'The app applies its style'),
       summary: 'Look, colours and pictures are decided here, from the app’s own style and approved image list.',
+      detail: style.detail,
     });
   }
   return out;
@@ -245,14 +289,16 @@ function Strip({step, x}: {step: Pick<LiveStep, 'from' | 'to'>; x: Record<string
   );
 }
 
-function StepRow({step, n, lanes, x}: {step: LiveStep; n: number; lanes: Lanes; x: Record<string, number>}) {
-  const [open, setOpen] = useState(false);
+function StepRow({step, n, lanes, x, showAll}: {step: LiveStep; n: number; lanes: Lanes; x: Record<string, number>; showAll: boolean}) {
+  // null = follow the panel-wide "show data" switch; a click overrides it for this step.
+  const [override, setOverride] = useState<boolean | null>(null);
   const self = step.from === step.to;
-  const hasDetail = step.detail !== undefined;
+  const hasDetail = step.detail !== undefined && step.detail !== null;
+  const open = hasDetail && (override ?? showAll);
   return (
     <li className={`seq-step kind-${step.kind}`}>
       <Strip step={step} x={x} />
-      <button type="button" className="seq-card" aria-expanded={open} disabled={!hasDetail} onClick={() => setOpen(o => !o)}>
+      <button type="button" className="seq-card" aria-expanded={open} disabled={!hasDetail} onClick={() => setOverride(!open)}>
         <span className="seq-meta">
           <b>{n}</b>
           <span className="seq-kind">{KIND_LABEL[step.kind] ?? step.kind}</span>
@@ -261,15 +307,23 @@ function StepRow({step, n, lanes, x}: {step: LiveStep; n: number; lanes: Lanes; 
         </span>
         <span className="seq-title">{step.title}</span>
         {step.summary && <span className="seq-summary">{step.summary}</span>}
-        {hasDetail && <span className="seq-more">{open ? 'Hide payload' : 'Show payload'}</span>}
+        {hasDetail && <span className="seq-more">{open ? 'Hide data' : 'Show data'}</span>}
       </button>
-      {open && <pre className="seq-detail">{JSON.stringify(step.detail, null, 2)}</pre>}
+      {open && (
+        <div className="seq-data">
+          <span className="seq-data-label">
+            {self ? `Data used by ${lanes[step.from].name}` : `Data sent: ${lanes[step.from].name} → ${lanes[step.to].name}`}
+          </span>
+          <pre className="seq-detail">{JSON.stringify(step.detail, null, 2)}</pre>
+        </div>
+      )}
     </li>
   );
 }
 
 export function LivePanel({runs, onClear}: {runs: LiveRun[]; onClear: () => void}) {
   const [view, setView] = useState<'services' | 'technical'>('services');
+  const [showAll, setShowAll] = useState(true);
   const lanes = view === 'services' ? SERVICES : TECHNICAL;
   const x = laneX(lanes);
   const laneCount = Object.keys(lanes).length;
@@ -298,6 +352,10 @@ export function LivePanel({runs, onClear}: {runs: LiveRun[]; onClear: () => void
               Technical
             </button>
           </div>
+          <label className="data-toggle">
+            <input type="checkbox" checked={showAll} onChange={e => setShowAll(e.target.checked)} />
+            Show data
+          </label>
           {runs.length > 0 && (
             <button type="button" className="link-btn" onClick={onClear}>
               Clear
@@ -306,8 +364,8 @@ export function LivePanel({runs, onClear}: {runs: LiveRun[]; onClear: () => void
         </div>
         <p className="live-note">
           {view === 'services'
-            ? 'Who talks to whom. In this demo the chat service and the agent service run in one process; they are shown apart because they are separate responsibilities.'
-            : 'Every real step, with its payload. Click a step to open it.'}
+            ? 'Who talks to whom, and the data that crosses each boundary. In this demo the chat service and the agent service run in one process; they are shown apart because they are separate responsibilities.'
+            : 'Every real step with its full request or response. Click a step to hide or show its data.'}
         </p>
         <div className="lanes" aria-hidden="true">
           {Object.entries(lanes).map(([key, lane]) => (
@@ -336,7 +394,7 @@ export function LivePanel({runs, onClear}: {runs: LiveRun[]; onClear: () => void
               </h3>
               <ol className="seq">
                 {steps.map((s, n) => (
-                  <StepRow key={s.id} step={s} n={n + 1} lanes={lanes} x={x} />
+                  <StepRow key={`${s.id}-${showAll}`} step={s} n={n + 1} lanes={lanes} x={x} showAll={showAll} />
                 ))}
                 {!run.done && last && (
                   <li className="seq-step seq-pending">
